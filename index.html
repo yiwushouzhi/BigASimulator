@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#17223b">
+  <title>小学模拟器：明天见 — 可玩小样</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="desk-decoration desk-decoration--left" aria-hidden="true">2B</div>
+  <div class="desk-decoration desk-decoration--right" aria-hidden="true">成长<br>手册</div>
+
+  <main class="game-shell" id="gameShell" data-phase="title">
+    <header class="game-header">
+      <div class="mini-brand">
+        <span class="brand-stamp">小</span>
+        <div>
+          <strong>小学模拟器</strong>
+          <span>PLAYABLE DEMO · 01</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" id="helpButton" type="button" aria-label="查看操作帮助">?</button>
+        <button class="icon-button" id="soundButton" type="button" aria-label="关闭音效" aria-pressed="true">
+          <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12 0c1.3 1.6 1.3 4.4 0 6m3-9c3.2 3.4 3.2 8.6 0 12"/></svg>
+          <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12 1 5 5m0-5-5 5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" width="384" height="240" aria-label="小学模拟器游戏画面"></canvas>
+      <div class="screen-texture" aria-hidden="true"></div>
+
+      <div class="hud hidden" id="hud">
+        <div class="hud-left">
+          <span class="time-chip" id="timeChip"><span class="sun-dot"></span>星期一 · 08:10</span>
+          <div class="stat-row">
+            <span class="mini-stat mini-stat--logic">逻 <b id="logicStat">0</b></span>
+            <span class="mini-stat mini-stat--heart">情 <b id="empathyStat">0</b></span>
+            <span class="mini-stat mini-stat--create">创 <b id="creativityStat">0</b></span>
+          </div>
+        </div>
+        <div class="heart-panel" id="heartPanel">
+          <span>心力</span>
+          <div class="hearts" id="hearts"></div>
+        </div>
+      </div>
+
+      <div class="toast hidden" id="toast" role="status"></div>
+      <div class="interact-hint hidden" id="interactHint"><kbd>E</kbd><span>互动</span></div>
+
+      <section class="screen-overlay start-screen" id="startScreen">
+        <div class="title-copy">
+          <span class="eyebrow">2D 像素校园冒险 · 可玩小样</span>
+          <h1>小学<span>模拟器</span></h1>
+          <p class="title-sub">明天见</p>
+          <p class="title-tagline">白天认真长大，<br>夜里别怕长大。</p>
+        </div>
+        <div class="start-bottom">
+          <div class="chapter-label"><span>DAY 01</span> 未来校园</div>
+          <button class="primary-button" id="startButton" type="button"><span>背上书包</span><b>→</b></button>
+          <small>触屏 / WASD · 建议开启音效</small>
+        </div>
+      </section>
+
+      <section class="screen-overlay dialog-layer hidden" id="dialogLayer" aria-modal="true" role="dialog">
+        <div class="dialog-card">
+          <div class="speaker-row">
+            <canvas class="portrait" id="portraitCanvas" width="48" height="48"></canvas>
+            <div><strong id="speakerName">许老师</strong><span id="speakerRole">班主任</span></div>
+            <span class="dialog-dots" aria-hidden="true">•••</span>
+          </div>
+          <p class="dialog-text" id="dialogText"></p>
+          <div class="dialog-choices hidden" id="dialogChoices"></div>
+          <button class="dialog-next" id="dialogNext" type="button">继续 <span>▼</span></button>
+        </div>
+      </section>
+
+      <section class="screen-overlay puzzle-layer hidden" id="puzzleLayer" aria-modal="true" role="dialog">
+        <div class="puzzle-card" id="puzzleCard"></div>
+      </section>
+
+      <section class="screen-overlay notebook-screen hidden" id="summaryScreen">
+        <div class="notebook-card">
+          <span class="tape" aria-hidden="true"></span>
+          <span class="notebook-date">MON / 成长手册 01</span>
+          <h2>今天，也学会了一点。</h2>
+          <div class="model-preview" id="modelPreview" aria-hidden="true"></div>
+          <div class="summary-grid">
+            <div><span>逻辑</span><b id="summaryLogic">+2</b></div>
+            <div><span>共情</span><b id="summaryEmpathy">+2</b></div>
+            <div><span>创造</span><b id="summaryCreativity">+1</b></div>
+          </div>
+          <p id="summaryText">唐果在手册上画了一颗星星：“明天也要一起做不一样的校园。”</p>
+          <div class="friend-stamp">友谊<br><b>+1</b></div>
+          <button class="primary-button primary-button--ink" id="toNightButton" type="button"><span>合上手册，进入夜晚</span><b>☾</b></button>
+        </div>
+      </section>
+
+      <section class="screen-overlay night-screen hidden" id="nightScreen">
+        <div class="night-clock" aria-hidden="true"><span>22</span><i>:</i><span>47</span></div>
+        <span class="night-eyebrow">同一时间 · 另一个校园</span>
+        <h2>标准城，<br>不许不一样。</h2>
+        <p>点亮 <b>逻辑</b>、<b>表达</b>、<b>创造</b> 三座灯塔。<br>红叉鸦只追移动的身影，停下就能藏身。</p>
+        <button class="primary-button primary-button--night" id="enterNightButton" type="button"><span>睁开眼睛</span><b>→</b></button>
+      </section>
+
+      <section class="screen-overlay gameover-screen hidden" id="gameoverScreen">
+        <div class="torn-paper">
+          <span>03:03 AM</span>
+          <h2>噩梦把你<br>推回了床边。</h2>
+          <p>没关系，已经点亮的知识灯塔会等你。</p>
+          <button class="primary-button primary-button--ink" id="retryButton" type="button"><span>再试一次</span><b>↻</b></button>
+        </div>
+      </section>
+
+      <section class="screen-overlay win-screen hidden" id="winScreen">
+        <div class="win-rays" aria-hidden="true"></div>
+        <div class="win-copy">
+          <span class="eyebrow">DAY 01 · 完</span>
+          <h2>明天见！</h2>
+          <p>标准城没有消失，<br>只是多了一扇由你画出的窗。</p>
+          <div class="win-badges">
+            <span>知识，不是武器<br><b>是看见问题的眼睛</b></span>
+            <span>成长，不是相同<br><b>是找到自己的样子</b></span>
+          </div>
+          <button class="primary-button" id="restartButton" type="button"><span>再体验一天</span><b>↻</b></button>
+          <button class="text-button" id="titleButton" type="button">返回封面</button>
+        </div>
+      </section>
+
+      <section class="screen-overlay help-screen hidden" id="helpScreen" aria-modal="true" role="dialog">
+        <div class="help-card">
+          <button class="help-close" id="closeHelpButton" type="button" aria-label="关闭帮助">×</button>
+          <span class="eyebrow">新生入学指南</span>
+          <h2>怎么玩</h2>
+          <ul>
+            <li><b>移动</b><span>方向按钮 / WASD / 方向键</span></li>
+            <li><b>互动</b><span>靠近闪光目标，按“互动”或 E</span></li>
+            <li><b>能力</b><span>白天打招呼；夜晚释放想象力，空格也可以</span></li>
+            <li><b>目标</b><span>完成白天任务，夜晚点亮三座知识灯塔</span></li>
+          </ul>
+          <p>答错不会受罚。噩梦失败也可以马上重试。</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="mission-strip" id="missionStrip">
+      <div class="mission-icon" id="missionIcon">!</div>
+      <div class="mission-copy">
+        <span id="missionLabel">TODAY · 未来校园</span>
+        <strong id="missionText">新的一天，从背上书包开始。</strong>
+      </div>
+      <span class="mission-progress hidden" id="missionProgress">0/2</span>
+    </section>
+
+    <section class="control-deck" id="controlDeck">
+      <div class="dpad" aria-label="移动方向">
+        <button class="dpad-button dpad-up" data-dir="up" type="button" aria-label="向上">▲</button>
+        <button class="dpad-button dpad-left" data-dir="left" type="button" aria-label="向左">◀</button>
+        <span class="dpad-center" aria-hidden="true"></span>
+        <button class="dpad-button dpad-right" data-dir="right" type="button" aria-label="向右">▶</button>
+        <button class="dpad-button dpad-down" data-dir="down" type="button" aria-label="向下">▼</button>
+      </div>
+      <div class="deck-note"><span id="deckNote">跟着感叹号走</span><i></i><i></i><i></i></div>
+      <div class="action-cluster">
+        <button class="skill-button" id="skillButton" type="button"><span id="skillLabel">招呼</span><small id="skillKey">SPACE</small></button>
+        <button class="action-button" id="actionButton" type="button"><span>互动</span><small>E</small></button>
+      </div>
+    </section>
+
+    <footer class="game-footer">
+      <span>WASD 移动 · E 互动 · 空格 能力</span>
+      <span>向阳小学 · v0.1</span>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
